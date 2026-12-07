@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive Design and Analysis of Algorithms (DAA) Visualizer demonstrating sorting and searching algorithms with real-time step animations, speed controls, and complexity analysis.">
+    <title>DAA Algorithm Visualizer | Lab 15</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-area">
+                <span class="badge">DAA Lab 15</span>
+                <h1>Algorithm Visualizer</h1>
+            </div>
+            <p class="subtitle">Interactive visual demonstration of classic algorithms with step-by-step state animations and performance analytics.</p>
+        </header>
+
+        <!-- Controls Toolbar -->
+        <section class="toolbar" aria-label="Visualizer Controls">
+            <div class="control-group">
+                <label for="algorithm-select">Algorithm</label>
+                <select id="algorithm-select">
+                    <option value="bubble">Bubble Sort</option>
+                    <option value="insertion">Insertion Sort</option>
+                    <option value="selection">Selection Sort</option>
+                    <option value="quick">Quick Sort</option>
+                    <option value="merge">Merge Sort</option>
+                    <option value="binary">Binary Search</option>
+                </select>
+            </div>
+
+            <div class="control-group" id="search-target-group" style="display: none;">
+                <label for="target-input">Target Value</label>
+                <input type="number" id="target-input" placeholder="Value to find" value="45">
+            </div>
+
+            <div class="control-group">
+                <label for="size-slider">Array Size: <span id="size-val">25</span></label>
+                <input type="range" id="size-slider" min="8" max="50" value="25">
+            </div>
+
+            <div class="control-group">
+                <label for="speed-slider">Speed: <span id="speed-val">Medium</span></label>
+                <input type="range" id="speed-slider" min="1" max="100" value="50">
+            </div>
+
+            <div class="btn-group">
+                <button id="btn-start" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <span>Start</span>
+                </button>
+                <button id="btn-pause" class="btn btn-secondary" disabled>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    <span>Pause</span>
+                </button>
+                <button id="btn-step" class="btn btn-secondary" disabled>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    <span>Step</span>
+                </button>
+                <button id="btn-reset" class="btn btn-outline">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/></svg>
+                    <span>Randomize</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Custom Input & Legend -->
+        <section class="sub-controls">
+            <div class="custom-input-box">
+                <label for="custom-input">Custom Array (comma separated):</label>
+                <div class="input-with-button">
+                    <input type="text" id="custom-input" placeholder="e.g. 45, 12, 85, 32, 89, 39, 69, 22">
+                    <button id="btn-load-custom" class="btn btn-sm">Load</button>
+                </div>
+            </div>
+
+            <div class="legend" aria-label="Color Legend">
+                <div class="legend-item"><span class="legend-dot default"></span> Default</div>
+                <div class="legend-item"><span class="legend-dot comparing"></span> Comparing</div>
+                <div class="legend-item"><span class="legend-dot swapping"></span> Swapping / Pivot</div>
+                <div class="legend-item"><span class="legend-dot sorted"></span> Sorted / Found</div>
+            </div>
+        </section>
+
+        <!-- Visualization Canvas -->
+        <main class="visualizer-stage" aria-label="Algorithm Visualization Area">
+            <div id="bars-container" class="bars-container"></div>
+            <div id="status-overlay" class="status-overlay">Ready to start visualization</div>
+        </main>
+
+        <!-- Stats & Metrics -->
+        <section class="stats-panel" aria-label="Performance Metrics">
+            <div class="stat-card">
+                <span class="stat-label">Comparisons</span>
+                <span id="stat-comparisons" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Swaps / Shifts</span>
+                <span id="stat-swaps" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Elapsed Time</span>
+                <span id="stat-time" class="stat-value">0.00s</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Array Accesses</span>
+                <span id="stat-accesses" class="stat-value">0</span>
+            </div>
+        </section>
+
+        <!-- Algorithm Info Card -->
+        <footer class="info-card">
+            <div class="info-header">
+                <h2 id="info-title">Bubble Sort</h2>
+                <span id="info-paradigm" class="tag">Brute Force / Comparison</span>
+            </div>
+            <p id="info-desc">Repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order until no swaps are needed.</p>
+            <div class="complexities">
+                <div class="comp-item">
+                    <span class="comp-label">Best Time:</span>
+                    <code id="comp-best">O(n)</code>
+                </div>
+                <div class="comp-item">
+                    <span class="comp-label">Average Time:</span>
+                    <code id="comp-avg">O(n²)</code>
+                </div>
+                <div class="comp-item">
+                    <span class="comp-label">Worst Time:</span>
+                    <code id="comp-worst">O(n²)</code>
+                </div>
+                <div class="comp-item">
+                    <span class="comp-label">Space Complexity:</span>
+                    <code id="comp-space">O(1)</code>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
